@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        isOptionalString(data, 'email', 160) &&
+        data.preferredUnit in ['metric', 'imperial'] &&
+        data.preferredLanguage in ['en', 'es', 'fr', 'de', 'pt', 'it'] &&
+        data.themeMode in ['system', 'light', 'dark'] &&
+        data.notificationsEnabled is bool &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500 &&
+        isOptionalString(data, 'favoritePetId', 128) &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPet(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.species in ['Cat', 'Dog', 'Rabbit', 'Bird', 'Hamster', 'Other'] &&
+        data.breed is string && data.breed.size() <= 80 &&
+        data.gender in ['Female', 'Male', 'Unknown'] &&
+        isOptionalString(data, 'birthDate', 32) &&
+        data.weightKg is number && data.weightKg >= 0 && data.weightKg <= 300 &&
+        isOptionalString(data, 'color', 60) &&
+        isOptionalString(data, 'microchip', 64) &&
+        isOptionalString(data, 'allergies', 300) &&
+        isOptionalString(data, 'medicalConditions', 400) &&
+        isOptionalString(data, 'vetName', 80) &&
+        isOptionalString(data, 'vetPhone', 40) &&
+        isOptionalString(data, 'vetClinic', 120) &&
+        isOptionalString(data, 'notes', 600) &&
+        isOptionalString(data, 'photoUri', 500) &&
+        data.avatarKey in ['cat_british', 'dog_golden', 'mascot_happy', 'mascot_sleepy'] &&
+        data.favorite is bool &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCareTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.petId is string && data.petId.size() >= 1 && data.petId.size() <= 128 &&
+        data.petName is string && data.petName.size() >= 1 && data.petName.size() <= 60 &&
+        data.category in ['FEEDING', 'GROOMING', 'MEDICATION', 'VET'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        isOptionalString(data, 'detail', 240) &&
+        isOptionalString(data, 'foodType', 60) &&
+        isOptionalString(data, 'quantityLabel', 60) &&
+        data.scheduledTime is string && data.scheduledTime.size() >= 3 && data.scheduledTime.size() <= 20 &&
+        data.repeatLabel in ['Daily', 'Weekly', 'Biweekly', 'Monthly', 'Once'] &&
+        data.status in ['PENDING', 'COMPLETED', 'SNOOZED', 'SKIPPED'] &&
+        isOptionalString(data, 'lastCompletedDate', 32) &&
+        isOptionalString(data, 'notes', 500) &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHealthRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.petId is string && data.petId.size() >= 1 && data.petId.size() <= 128 &&
+        data.petName is string && data.petName.size() >= 1 && data.petName.size() <= 60 &&
+        data.recordType in ['VACCINE', 'MEDICAL', 'WEIGHT', 'ALLERGY'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.recordDate is string && data.recordDate.size() >= 4 && data.recordDate.size() <= 32 &&
+        isOptionalString(data, 'nextDueDate', 32) &&
+        isOptionalString(data, 'description', 600) &&
+        (!('weightKg' in data) || data.weightKg == null || (data.weightKg is number && data.weightKg >= 0 && data.weightKg <= 300)) &&
+        isOptionalString(data, 'attachmentUri', 500) &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupply(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.quantityLabel is string && data.quantityLabel.size() >= 1 && data.quantityLabel.size() <= 60 &&
+        data.remainingPercent is int && data.remainingPercent >= 0 && data.remainingPercent <= 100 &&
+        isOptionalString(data, 'purchaseDate', 32) &&
+        isOptionalString(data, 'replacementDate', 32) &&
+        data.shoppingNeeded is bool &&
+        isOptionalString(data, 'notes', 500) &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCareLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.petId is string && data.petId.size() >= 1 && data.petId.size() <= 128 &&
+        data.taskId is string && data.taskId.size() >= 1 && data.taskId.size() <= 128 &&
+        data.category in ['FEEDING', 'GROOMING', 'MEDICATION', 'VET'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 20 &&
+        data.status in ['COMPLETED', 'SKIPPED'] &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'preferredUnit', 'preferredLanguage', 'themeMode', 'notificationsEnabled', 'streakDays', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'preferredUnit', 'preferredLanguage', 'themeMode', 'notificationsEnabled', 'streakDays', 'favoritePetId', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'preferredUnit', 'preferredLanguage', 'themeMode', 'notificationsEnabled', 'streakDays', 'favoritePetId', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /pets/{petId} {
+        allow get: if isOwner(userId) && isValidId(petId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(petId) &&
+          incoming().keys().hasAll(['userId', 'name', 'species', 'breed', 'gender', 'weightKg', 'avatarKey', 'favorite', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'species', 'breed', 'gender', 'birthDate', 'weightKg', 'color', 'microchip', 'allergies', 'medicalConditions', 'vetName', 'vetPhone', 'vetClinic', 'notes', 'photoUri', 'avatarKey', 'favorite', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidPet(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(petId) &&
+          isValidPet(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'species', 'breed', 'gender', 'birthDate', 'weightKg', 'color', 'microchip', 'allergies', 'medicalConditions', 'vetName', 'vetPhone', 'vetClinic', 'notes', 'photoUri', 'avatarKey', 'favorite', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(petId);
+      }
+
+      match /care_tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(taskId) &&
+          incoming().keys().hasAll(['userId', 'petId', 'petName', 'category', 'title', 'scheduledTime', 'repeatLabel', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'petId', 'petName', 'category', 'title', 'detail', 'foodType', 'quantityLabel', 'scheduledTime', 'repeatLabel', 'status', 'lastCompletedDate', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidCareTask(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(taskId) &&
+          isValidCareTask(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['petId', 'petName', 'category', 'title', 'detail', 'foodType', 'quantityLabel', 'scheduledTime', 'repeatLabel', 'status', 'lastCompletedDate', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /health_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(recordId) &&
+          incoming().keys().hasAll(['userId', 'petId', 'petName', 'recordType', 'title', 'recordDate', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'petId', 'petName', 'recordType', 'title', 'recordDate', 'nextDueDate', 'description', 'weightKg', 'attachmentUri', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidHealthRecord(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(recordId) &&
+          isValidHealthRecord(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['petId', 'petName', 'recordType', 'title', 'recordDate', 'nextDueDate', 'description', 'weightKg', 'attachmentUri', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /supplies/{supplyId} {
+        allow get: if isOwner(userId) && isValidId(supplyId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(supplyId) &&
+          incoming().keys().hasAll(['userId', 'name', 'category', 'quantityLabel', 'remainingPercent', 'shoppingNeeded', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'category', 'quantityLabel', 'remainingPercent', 'purchaseDate', 'replacementDate', 'shoppingNeeded', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidSupply(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(supplyId) &&
+          isValidSupply(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'quantityLabel', 'remainingPercent', 'purchaseDate', 'replacementDate', 'shoppingNeeded', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(supplyId);
+      }
+
+      match /care_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(logId) &&
+          incoming().keys().hasAll(['userId', 'petId', 'taskId', 'category', 'title', 'dateKey', 'status', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'petId', 'taskId', 'category', 'title', 'dateKey', 'status', 'createdAt']) &&
+          isValidCareLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

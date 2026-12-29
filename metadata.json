@@ -1,0 +1,6 @@
+{
+  "name": "PawBloom",
+  "description": "Smart pet care and wellness companion for feeding, grooming, health records, supplies, and AI pet-care guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

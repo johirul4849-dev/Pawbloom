@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account preferences, localization, and care streak settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name for greeting." },
+        "email": { "type": "string", "description": "Owner email address (private)." },
+        "preferredUnit": { "type": "string", "enum": ["metric", "imperial"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "es", "fr", "de", "pt", "it"] },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "streakDays": { "type": "integer" },
+        "favoritePetId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "preferredUnit", "preferredLanguage", "themeMode", "notificationsEnabled", "streakDays", "createdAt", "updatedAt"]
+    },
+    "PetProfile": {
+      "title": "Pet Profile",
+      "description": "A user's pet record including breed, weight, vet contact, and medical notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "species": { "type": "string", "enum": ["Cat", "Dog", "Rabbit", "Bird", "Hamster", "Other"] },
+        "breed": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Female", "Male", "Unknown"] },
+        "birthDate": { "type": "string" },
+        "weightKg": { "type": "number" },
+        "color": { "type": "string" },
+        "microchip": { "type": "string" },
+        "allergies": { "type": "string" },
+        "medicalConditions": { "type": "string" },
+        "vetName": { "type": "string" },
+        "vetPhone": { "type": "string" },
+        "vetClinic": { "type": "string" },
+        "notes": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "avatarKey": { "type": "string", "enum": ["cat_british", "dog_golden", "mascot_happy", "mascot_sleepy"] },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "species", "breed", "gender", "weightKg", "avatarKey", "favorite", "createdAt", "updatedAt"]
+    },
+    "CareTask": {
+      "title": "Care Task",
+      "description": "Feeding, grooming, medication, or vet reminder schedule for a pet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "petId": { "type": "string" },
+        "petName": { "type": "string" },
+        "category": { "type": "string", "enum": ["FEEDING", "GROOMING", "MEDICATION", "VET"] },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "foodType": { "type": "string" },
+        "quantityLabel": { "type": "string" },
+        "scheduledTime": { "type": "string" },
+        "repeatLabel": { "type": "string", "enum": ["Daily", "Weekly", "Biweekly", "Monthly", "Once"] },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "SNOOZED", "SKIPPED"] },
+        "lastCompletedDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "petId", "petName", "category", "title", "scheduledTime", "repeatLabel", "status", "createdAt", "updatedAt"]
+    },
+    "HealthRecord": {
+      "title": "Health Record",
+      "description": "Vaccination, medical note, allergy entry, or weight log for a pet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "petId": { "type": "string" },
+        "petName": { "type": "string" },
+        "recordType": { "type": "string", "enum": ["VACCINE", "MEDICAL", "WEIGHT", "ALLERGY"] },
+        "title": { "type": "string" },
+        "recordDate": { "type": "string" },
+        "nextDueDate": { "type": "string" },
+        "description": { "type": "string" },
+        "weightKg": { "type": "number" },
+        "attachmentUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "petId", "petName", "recordType", "title", "recordDate", "createdAt", "updatedAt"]
+    },
+    "PetSupply": {
+      "title": "Pet Supply",
+      "description": "Household pet supply item with remaining estimate and shopping flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "quantityLabel": { "type": "string" },
+        "remainingPercent": { "type": "integer" },
+        "purchaseDate": { "type": "string" },
+        "replacementDate": { "type": "string" },
+        "shoppingNeeded": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "quantityLabel", "remainingPercent", "shoppingNeeded", "createdAt", "updatedAt"]
+    },
+    "CareLog": {
+      "title": "Care Log",
+      "description": "Completed or skipped care event log used for statistics and streaks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "petId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "category": { "type": "string", "enum": ["FEEDING", "GROOMING", "MEDICATION", "VET"] },
+        "title": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETED", "SKIPPED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "petId", "taskId", "category", "title", "dateKey", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User preferences and private profile document."
+    },
+    "/users/{userId}/pets/{petId}": {
+      "schema": { "$ref": "#/entities/PetProfile" },
+      "description": "User-owned pet profiles."
+    },
+    "/users/{userId}/care_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CareTask" },
+      "description": "Feeding, grooming, medication, and vet care schedules."
+    },
+    "/users/{userId}/health_records/{recordId}": {
+      "schema": { "$ref": "#/entities/HealthRecord" },
+      "description": "Vaccinations, medical records, allergies, and weight logs."
+    },
+    "/users/{userId}/supplies/{supplyId}": {
+      "schema": { "$ref": "#/entities/PetSupply" },
+      "description": "Pet supply tracker and shopping list items."
+    },
+    "/users/{userId}/care_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CareLog" },
+      "description": "Historical care completion logs for analytics and streaks."
+    }
+  }
+}
